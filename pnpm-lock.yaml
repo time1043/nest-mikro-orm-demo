@@ -60,6 +60,9 @@ importers:
       '@mikro-orm/migrations':
         specifier: ^6.6.20
         version: 6.6.20(@mikro-orm/core@6.6.20)(@types/node@24.19.5)(pg@8.20.0)(supports-color@8.1.1)
+      '@mikro-orm/seeder':
+        specifier: ^6.6.20
+        version: 6.6.20(@mikro-orm/core@6.6.20)
       '@nestjs/cli':
         specifier: ^11.0.0
         version: 11.0.24(@types/node@24.19.5)(prettier@3.10.2)(uglify-js@3.19.3)
@@ -713,6 +716,12 @@ packages:
 
   '@mikro-orm/reflection@6.6.20':
     resolution: {integrity: sha512-8zyXNx+HLro888QQu/qecuLs/fuRKlj5jI3/1KQIeP4zBksqjAWWbh9v5ih0zzrttoZXv3x/ODQxZ+Uy5uQXRg==}
+    engines: {node: '>= 18.12.0'}
+    peerDependencies:
+      '@mikro-orm/core': ^6.0.0
+
+  '@mikro-orm/seeder@6.6.20':
+    resolution: {integrity: sha512-HXzWskTCwQGLQPP43rnxzbo6J6vkafmvtqTQ7GQurHiJ7RbboJMsQBi6sEjrjlsVmfwtD7fm6wiJSgZS877B6A==}
     engines: {node: '>= 18.12.0'}
     peerDependencies:
       '@mikro-orm/core': ^6.0.0
@@ -4331,6 +4340,12 @@ snapshots:
       '@mikro-orm/core': 6.6.20
       globby: 11.1.0
       ts-morph: 27.0.2
+
+  '@mikro-orm/seeder@6.6.20(@mikro-orm/core@6.6.20)':
+    dependencies:
+      '@mikro-orm/core': 6.6.20
+      fs-extra: 11.3.3
+      globby: 11.1.0
 
   '@nestjs/cli@11.0.24(@types/node@24.19.5)(prettier@3.10.2)(uglify-js@3.19.3)':
     dependencies:
