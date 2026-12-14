@@ -1,3 +1,5 @@
+import { EntityRepository } from '@mikro-orm/core'
+import { InjectRepository } from '@mikro-orm/nestjs'
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { CreateTodoDto } from './dto/create-todo.dto'
 import { UpdateTodoDto } from './dto/update-todo.dto'
@@ -5,29 +7,28 @@ import { Todo } from './entities/todo.entity'
 
 @Injectable()
 export class TodosService {
-  private todos: Todo[] = [
-    { id: 1, title: 'Todo 1', content: 'Content 1', isCompleted: false },
-    { id: 2, title: 'Todo 2', content: 'Content 2', isCompleted: true },
-    { id: 3, title: 'Todo 3', content: 'Content 3', isCompleted: false },
-  ]
+  constructor(
+    @InjectRepository(Todo)
+    private readonly todoRepository: EntityRepository<Todo>,
+  ) {}
 
-  create(createTodoDto: CreateTodoDto) {
-    const newTodo: Todo = {
-      id: Date.now(),
+  async create(createTodoDto: CreateTodoDto) {
+    const todo = this.todoRepository.create({
       ...createTodoDto,
       isCompleted: false,
-    }
-    this.todos.push(newTodo)
+    })
+    this.todoRepository.getEntityManager().persist(todo)
+    await this.todoRepository.getEntityManager().flush()
 
-    return newTodo
+    return todo
   }
 
-  findAll() {
-    return this.todos
+  async findAll() {
+    return this.todoRepository.findAll()
   }
 
-  findOne(id: number) {
-    const todo = this.todos.find((item) => item.id === id)
+  async findOne(id: number) {
+    const todo = await this.todoRepository.findOne({ id })
     if (!todo) {
       throw new NotFoundException(`Todo with ID #${id} not found`)
     }
@@ -35,18 +36,21 @@ export class TodosService {
     return todo
   }
 
-  update(id: number, updateTodoDto: UpdateTodoDto) {
-    const todo = this.findOne(id)
+  async update(id: number, updateTodoDto: UpdateTodoDto) {
+    const todo = await this.findOne(id)
 
-    Object.assign(todo, updateTodoDto)
+    this.todoRepository.assign(todo, updateTodoDto)
+    await this.todoRepository.getEntityManager().flush()
+
     return todo
   }
 
-  remove(id: number) {
-    this.findOne(id)
+  async remove(id: number) {
+    const todo = await this.findOne(id)
 
-    const index = this.todos.findIndex((item) => item.id === id)
-    const [removedTodo] = this.todos.splice(index, 1)
-    return removedTodo
+    this.todoRepository.getEntityManager().remove(todo)
+    await this.todoRepository.getEntityManager().flush()
+
+    return todo
   }
 }
