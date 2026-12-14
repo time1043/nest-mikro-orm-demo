@@ -1,3 +1,4 @@
+import { Migrator } from '@mikro-orm/migrations'
 import { Options, PostgreSqlDriver } from '@mikro-orm/postgresql'
 import { TsMorphMetadataProvider } from '@mikro-orm/reflection'
 
@@ -11,6 +12,9 @@ const config: Options = {
   // we will use the ts-morph reflection, an alternative to the default reflect-metadata provider
   // check the documentation for their differences: https://mikro-orm.io/docs/metadata-providers
   metadataProvider: TsMorphMetadataProvider,
+
+  // https://mikro-orm.io/docs/migrations
+  extensions: [Migrator],
 
   // enable debug mode to log SQL queries and discovery information
   debug: true,
