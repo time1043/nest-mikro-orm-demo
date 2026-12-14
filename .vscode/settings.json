@@ -1,3 +1,4 @@
 {
-  "cSpell.words": ["mikro", "pgcli", "psql"]
+  "cSpell.words": ["mikro", "pgcli", "psql"],
+  "js/ts.tsdk.path": "node_modules/typescript/lib"
 }
