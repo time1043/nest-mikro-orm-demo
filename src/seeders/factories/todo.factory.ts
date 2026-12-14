@@ -1,6 +1,6 @@
+import { Todo } from '@/modules/todos/entities/todo.entity'
 import { faker } from '@faker-js/faker'
 import { Factory } from '@mikro-orm/seeder'
-import { Todo } from '../../modules/todos/entities/todo.entity'
 
 export class TodoFactory extends Factory<Todo> {
   model = Todo
