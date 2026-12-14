@@ -1,3 +1,4 @@
+import { EntityManager } from '@mikro-orm/core'
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { CreateTodoDto } from './dto/create-todo.dto'
 import { UpdateTodoDto } from './dto/update-todo.dto'
@@ -5,29 +6,26 @@ import { Todo } from './entities/todo.entity'
 
 @Injectable()
 export class TodosService {
-  private todos: Todo[] = [
-    { id: 1, title: 'Todo 1', content: 'Content 1', isCompleted: false },
-    { id: 2, title: 'Todo 2', content: 'Content 2', isCompleted: true },
-    { id: 3, title: 'Todo 3', content: 'Content 3', isCompleted: false },
-  ]
+  constructor(private readonly em: EntityManager) {}
 
-  create(createTodoDto: CreateTodoDto) {
-    const newTodo: Todo = {
-      id: Date.now(),
+  async create(createTodoDto: CreateTodoDto) {
+    const newTodo = this.em.create(Todo, {
       ...createTodoDto,
       isCompleted: false,
-    }
-    this.todos.push(newTodo)
+    })
+    this.em.persist(newTodo)
+    await this.em.flush()
 
     return newTodo
   }
 
-  findAll() {
-    return this.todos
+  async findAll() {
+    const todos = this.em.find(Todo, {})
+    return todos
   }
 
-  findOne(id: number) {
-    const todo = this.todos.find((item) => item.id === id)
+  async findOne(id: number) {
+    const todo = await this.em.findOne(Todo, { id })
     if (!todo) {
       throw new NotFoundException(`Todo with ID #${id} not found`)
     }
@@ -35,18 +33,21 @@ export class TodosService {
     return todo
   }
 
-  update(id: number, updateTodoDto: UpdateTodoDto) {
-    const todo = this.findOne(id)
+  async update(id: number, updateTodoDto: UpdateTodoDto) {
+    const todo = await this.findOne(id)
 
-    Object.assign(todo, updateTodoDto)
+    this.em.assign(todo, updateTodoDto)
+    await this.em.flush()
+
     return todo
   }
 
-  remove(id: number) {
-    this.findOne(id)
+  async remove(id: number) {
+    const todo = await this.findOne(id)
 
-    const index = this.todos.findIndex((item) => item.id === id)
-    const [removedTodo] = this.todos.splice(index, 1)
-    return removedTodo
+    this.em.remove(todo)
+    await this.em.flush()
+
+    return todo
   }
 }
