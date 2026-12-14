@@ -1,4 +1,4 @@
-import { EntityRepository } from '@mikro-orm/core'
+import { EntityManager, EntityRepository } from '@mikro-orm/core'
 import { InjectRepository } from '@mikro-orm/nestjs'
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { CreateTodoDto } from './dto/create-todo.dto'
@@ -8,6 +8,7 @@ import { Todo } from './entities/todo.entity'
 @Injectable()
 export class TodosService {
   constructor(
+    private readonly em: EntityManager,
     @InjectRepository(Todo)
     private readonly todoRepository: EntityRepository<Todo>,
   ) {}
@@ -17,8 +18,8 @@ export class TodosService {
       ...createTodoDto,
       isCompleted: false,
     })
-    this.todoRepository.getEntityManager().persist(todo)
-    await this.todoRepository.getEntityManager().flush()
+    this.em.persist(todo)
+    await this.em.flush()
 
     return todo
   }
@@ -40,7 +41,7 @@ export class TodosService {
     const todo = await this.findOne(id)
 
     this.todoRepository.assign(todo, updateTodoDto)
-    await this.todoRepository.getEntityManager().flush()
+    await this.em.flush()
 
     return todo
   }
@@ -48,8 +49,8 @@ export class TodosService {
   async remove(id: number): Promise<Todo> {
     const todo = await this.findOne(id)
 
-    this.todoRepository.getEntityManager().remove(todo)
-    await this.todoRepository.getEntityManager().flush()
+    this.em.remove(todo)
+    await this.em.flush()
 
     return todo
   }
