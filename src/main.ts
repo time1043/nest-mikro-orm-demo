@@ -9,6 +9,8 @@ async function bootstrap() {
     new ValidationPipe({
       whitelist: true, // filter but not reject
       forbidNonWhitelisted: true, // reject
+      transform: true, // transform type with ts
+      transformOptions: { enableImplicitConversion: true }, // deep transform
     }),
   )
 
