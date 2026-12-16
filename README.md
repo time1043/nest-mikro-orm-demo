@@ -1,98 +1,116 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Reference
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+- https://docs.postgrest.org/en/v16/
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+# SQL
 
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
-```bash
-$ pnpm install
+```
+SELECT *
+FROM todo
+WHERE title LIKE '%react%' # filter 3️⃣
+ORDER BY id DESC # sort 2️⃣
+LIMIT 5 OFFSET 0; # pagination 1️⃣
 ```
 
-## Compile and run the project
+```
+SELECT id, title # field 4️⃣
+FROM todo
+WHERE title LIKE '%react%'
+  and is_completed = true # filter 3️⃣
+ORDER BY id DESC, title ASC # sort 2️⃣
+LIMIT 5 OFFSET 0; # pagination 1️⃣
 
-```bash
-# development
-$ pnpm run start
+# filter 3️⃣
+title LIKE '%react%' # fuzzy query
+status = 'active'
+status IN ('active', 'pending') # OR
+age BETWEEN 18 AND 30 # numerical range [18, 30]
+created_at >= :from AND created_at < :to # time range [from, to)
 
-# watch mode
-$ pnpm run start:dev
+# include / expand
+JOIN
 
-# production mode
-$ pnpm run start:prod
+# aggregation
+GROUP BY
+HAVING
 ```
 
-## Run tests
+# Query Parameters (Map)
 
-```bash
-# unit tests
-$ pnpm run test
+## 1️⃣ Pagination
 
-# e2e tests
-$ pnpm run test:e2e
+```
+# ######################## pagination 1 ########################
+?page=1
+# limit = 5 # .env
+# offset = (page - 1) * limit
+# LIMIT 5 OFFSET 0
 
-# test coverage
-$ pnpm run test:cov
+# Offset Pagination / Page-based Pagination
+# Dashboard scene ✅
+# It can jump pages, but deep pagination is slow
+
+# ######################## pagination 2 ########################
+?cursor=xxx
+# limit = 20 # .env
+# WHERE id > ? ORDER BY id LIMIT 20
+# WHERE id > :cursor ORDER BY id ASC LIMIT 20
+# WHERE id < :cursor ORDER BY id DESC LIMIT 20
+
+# Cursor Pagination
+# Information flow, infinite scrolling ✅
+# It is suitable for large volumes of data and has stable performance, but it is not convenient to skip pages
 ```
 
-## Deployment
+## 2️⃣ Sort
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+```
+# ######################## sort 1 ########################
+&sortOrder=desc # or asc
+# default for id field 🐙
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+# ######################## sort 2 ########################
+&sortOrder=desc
+&orderBy=createdAt,views
 
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+# ######################## sort 3 ########################
+&sort=createdAt:desc,views:asc
+# DSL, only one query param
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## 3️⃣ Filter
 
-## Resources
+```
+# ######################## filter 1 ########################
+&query=react
+# default for title field 🐙
+# WHERE title LIKE '%react%'
 
-Check out a few resources that may come in handy when working with NestJS:
+# ######################## filter 2 ########################
+&title=react
+&status=published
+# from entity field
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+# ######################## filter 3 ########################
+&views[gt]=100
+&views[lt]=1000
+&createdAt[gte]=2024-01-01
+# operation symbol
 
-## Support
+# ######################## filter 4 ########################
+&filter=views>100,status=published
+# DSL, only one query param
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```
+&search=react
+# WHERE title LIKE '%react%' OR content LIKE '%react%'
+# full text search - ElasticSearch
+```
 
-## Stay in touch
+## 4️⃣ Field
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```
+&fields=id,title,createdAt
+# field / projection; populate - GraphQL
+```
