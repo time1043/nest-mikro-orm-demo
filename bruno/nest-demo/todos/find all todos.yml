@@ -1,3 +1,4 @@
+
 info:
   name: find all todos
   type: http
@@ -5,13 +6,10 @@ info:
 
 http:
   method: GET
-  url: "{{BASE_URL}}/todos?page=2&limit=10&sortOrder=desc"
+  url: "{{BASE_URL}}/todos?page=1&sortOrder=desc"
   params:
     - name: page
-      value: "2"
-      type: query
-    - name: limit
-      value: "10"
+      value: "1"
       type: query
     - name: sortOrder
       value: desc
