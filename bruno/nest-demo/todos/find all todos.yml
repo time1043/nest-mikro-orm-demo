@@ -5,7 +5,17 @@ info:
 
 http:
   method: GET
-  url: "{{BASE_URL}}/todos"
+  url: "{{BASE_URL}}/todos?page=2&limit=10&sortOrder=desc"
+  params:
+    - name: page
+      value: "2"
+      type: query
+    - name: limit
+      value: "10"
+      type: query
+    - name: sortOrder
+      value: desc
+      type: query
   auth: inherit
 
 settings:
