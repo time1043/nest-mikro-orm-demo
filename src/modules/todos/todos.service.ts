@@ -2,6 +2,7 @@ import { EntityManager, EntityRepository } from '@mikro-orm/core'
 import { InjectRepository } from '@mikro-orm/nestjs'
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { CreateTodoDto } from './dto/create-todo.dto'
+import { FilterTodoDto } from './dto/filter-todo.dto'
 import { UpdateTodoDto } from './dto/update-todo.dto'
 import { Todo } from './entities/todo.entity'
 
@@ -24,8 +25,15 @@ export class TodosService {
     return todo
   }
 
-  async findAll(): Promise<Todo[]> {
-    return this.todoRepository.findAll()
+  async findAll(filterTodoDto: FilterTodoDto): Promise<Todo[]> {
+    const { page = 1, limit = 5, sortOrder = 'asc' } = filterTodoDto
+    const offset = (page - 1) * limit
+
+    return await this.todoRepository.findAll({
+      limit,
+      offset,
+      orderBy: { id: sortOrder },
+    })
   }
 
   async findOne(id: number): Promise<Todo> {
