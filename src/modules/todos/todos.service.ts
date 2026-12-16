@@ -26,7 +26,10 @@ export class TodosService {
   }
 
   async findAll(filterTodoDto: FilterTodoDto): Promise<Todo[]> {
-    const { page, limit, sortOrder, q } = filterTodoDto
+    const { page, sortOrder, q } = filterTodoDto
+
+    const PAGINATION_LIMIT = Number(process.env.PAGINATION_LIMIT)
+    const limit = PAGINATION_LIMIT > 0 ? PAGINATION_LIMIT : 5
     const offset = (page - 1) * limit
 
     const where: FilterQuery<Todo> = q ? { title: { $like: `%${q}%` } } : {}

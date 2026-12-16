@@ -56,24 +56,6 @@
         "operationId": "TodosController_findAll",
         "parameters": [
           {
-            "name": "page",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "default": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "default": 5,
-              "type": "number"
-            }
-          },
-          {
             "name": "sortOrder",
             "required": true,
             "in": "query",
@@ -92,6 +74,16 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
             }
           }
         ],
