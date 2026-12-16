@@ -57,25 +57,28 @@
         "parameters": [
           {
             "name": "page",
-            "required": false,
+            "required": true,
             "in": "query",
             "schema": {
+              "default": 1,
               "type": "number"
             }
           },
           {
             "name": "limit",
-            "required": false,
+            "required": true,
             "in": "query",
             "schema": {
+              "default": 5,
               "type": "number"
             }
           },
           {
             "name": "sortOrder",
-            "required": false,
+            "required": true,
             "in": "query",
             "schema": {
+              "default": "asc",
               "type": "string",
               "enum": [
                 "asc",

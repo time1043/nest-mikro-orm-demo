@@ -26,7 +26,7 @@ export class TodosService {
   }
 
   async findAll(filterTodoDto: FilterTodoDto): Promise<Todo[]> {
-    const { page = 1, limit = 5, sortOrder = 'asc' } = filterTodoDto
+    const { page, limit, sortOrder } = filterTodoDto
     const offset = (page - 1) * limit
 
     const todos = await this.todoRepository.findAll({

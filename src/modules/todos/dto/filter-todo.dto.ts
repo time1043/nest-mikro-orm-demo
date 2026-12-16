@@ -8,17 +8,13 @@ enum SortOrder {
 export class FilterTodoDto {
   @IsInt()
   @IsOptional()
-  page?: number
+  page: number = 1
 
   @IsInt()
   @IsOptional()
-  limit?: number // count
+  limit: number = 5 // count
 
   @IsEnum(SortOrder)
   @IsOptional()
-  sortOrder?: SortOrder // default for id field
-
-  // @IsEnum(['asc', 'desc'])
-  // @IsOptional()
-  // sortOrder?: 'asc' | 'desc';
+  sortOrder: SortOrder = SortOrder.ASC // default for id field
 }
