@@ -1,4 +1,4 @@
-import { EntityManager, EntityRepository } from '@mikro-orm/core'
+import { EntityManager, EntityRepository, FilterQuery } from '@mikro-orm/core'
 import { InjectRepository } from '@mikro-orm/nestjs'
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { CreateTodoDto } from './dto/create-todo.dto'
@@ -26,10 +26,13 @@ export class TodosService {
   }
 
   async findAll(filterTodoDto: FilterTodoDto): Promise<Todo[]> {
-    const { page, limit, sortOrder } = filterTodoDto
+    const { page, limit, sortOrder, q } = filterTodoDto
     const offset = (page - 1) * limit
 
+    const where: FilterQuery<Todo> = q ? { title: { $like: `%${q}%` } } : {}
+
     return await this.todoRepository.findAll({
+      where,
       limit,
       offset,
       orderBy: { id: sortOrder },

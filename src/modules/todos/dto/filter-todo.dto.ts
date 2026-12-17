@@ -1,4 +1,10 @@
-import { IsEnum, IsInt, IsOptional } from 'class-validator'
+import {
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator'
 
 enum SortOrder {
   ASC = 'asc',
@@ -17,4 +23,9 @@ export class FilterTodoDto {
   @IsEnum(SortOrder)
   @IsOptional()
   sortOrder: SortOrder = SortOrder.ASC // default for id field
+
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  q?: string
 }
