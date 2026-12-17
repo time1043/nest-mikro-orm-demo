@@ -16,6 +16,10 @@ http:
     - name: sortOrder
       value: desc
       type: query
+    - name: q
+      value: as
+      type: query
+      disabled: true
   auth: inherit
 
 settings:
