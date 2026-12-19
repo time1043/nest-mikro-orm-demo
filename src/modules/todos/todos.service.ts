@@ -16,21 +16,21 @@ export class TodosService {
     this.em.persist(newTodo)
     await this.em.flush()
 
-    return newTodo
+    return newTodo // Todo
   }
 
-  async findAll() {
+  async findAll(): Promise<Todo[]> {
     const todos = await this.em.find(Todo, {})
-    return todos
+    return todos // Loaded<Todo, never, PopulatePath.ALL, never>[]
   }
 
-  async findOne(id: number) {
+  async findOne(id: number): Promise<Todo> {
     const todo = await this.em.findOne(Todo, { id })
     if (!todo) {
       throw new NotFoundException(`Todo with ID #${id} not found`)
     }
 
-    return todo
+    return todo // Loaded<Todo, never, "*", never>
   }
 
   async update(id: number, updateTodoDto: UpdateTodoDto) {
