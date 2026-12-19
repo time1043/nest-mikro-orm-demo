@@ -8,7 +8,7 @@ import { Todo } from './entities/todo.entity'
 export class TodosService {
   constructor(private readonly em: EntityManager) {}
 
-  async create(createTodoDto: CreateTodoDto) {
+  async create(createTodoDto: CreateTodoDto): Promise<Todo> {
     const newTodo = this.em.create(Todo, {
       ...createTodoDto,
       isCompleted: false,
@@ -19,12 +19,12 @@ export class TodosService {
     return newTodo
   }
 
-  async findAll() {
+  async findAll(): Promise<Todo[]> {
     const todos = this.em.find(Todo, {})
     return todos
   }
 
-  async findOne(id: number) {
+  async findOne(id: number): Promise<Todo> {
     const todo = await this.em.findOne(Todo, { id })
     if (!todo) {
       throw new NotFoundException(`Todo with ID #${id} not found`)
@@ -33,7 +33,7 @@ export class TodosService {
     return todo
   }
 
-  async update(id: number, updateTodoDto: UpdateTodoDto) {
+  async update(id: number, updateTodoDto: UpdateTodoDto): Promise<Todo> {
     const todo = await this.findOne(id)
 
     this.em.assign(todo, updateTodoDto)
@@ -42,7 +42,7 @@ export class TodosService {
     return todo
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<Todo> {
     const todo = await this.findOne(id)
 
     this.em.remove(todo)
