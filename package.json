@@ -8,6 +8,12 @@
   "scripts": {
     "openapi:sync": "node scripts/sync-openapi.mjs",
     "db:check:dev": "npx mikro-orm debug",
+    "db:migrate:dev": "npx mikro-orm migration:create",
+    "db:up:dev": "npx mikro-orm migration:up",
+    "db:down:dev": "npx mikro-orm migration:down",
+    "db:reset:dev": "npx mikro-orm migration:fresh --seed",
+    "db:seeder:dev": "npx mikro-orm seeder:create DatabaseSeeder",
+    "db:seed:dev": "npx mikro-orm seeder:run",
     "env:gen": "sed 's/=.*/=/' .env > .env.example",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
@@ -40,7 +46,10 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
     "@eslint/js": "^9.18.0",
+    "@faker-js/faker": "^10.6.0",
     "@mikro-orm/cli": "^6.6.20",
+    "@mikro-orm/migrations": "^6.6.20",
+    "@mikro-orm/seeder": "^6.6.20",
     "@nestjs/cli": "^11.0.0",
     "@nestjs/schematics": "^11.0.0",
     "@nestjs/testing": "^11.0.1",
