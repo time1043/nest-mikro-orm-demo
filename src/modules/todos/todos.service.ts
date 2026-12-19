@@ -12,7 +12,7 @@ export class TodosService {
     private readonly todoRepository: EntityRepository<Todo>,
   ) {}
 
-  async create(createTodoDto: CreateTodoDto) {
+  async create(createTodoDto: CreateTodoDto): Promise<Todo> {
     const todo = this.todoRepository.create({
       ...createTodoDto,
       isCompleted: false,
@@ -23,11 +23,11 @@ export class TodosService {
     return todo
   }
 
-  async findAll() {
+  async findAll(): Promise<Todo[]> {
     return this.todoRepository.findAll()
   }
 
-  async findOne(id: number) {
+  async findOne(id: number): Promise<Todo> {
     const todo = await this.todoRepository.findOne({ id })
     if (!todo) {
       throw new NotFoundException(`Todo with ID #${id} not found`)
@@ -36,7 +36,7 @@ export class TodosService {
     return todo
   }
 
-  async update(id: number, updateTodoDto: UpdateTodoDto) {
+  async update(id: number, updateTodoDto: UpdateTodoDto): Promise<Todo> {
     const todo = await this.findOne(id)
 
     this.todoRepository.assign(todo, updateTodoDto)
@@ -45,7 +45,7 @@ export class TodosService {
     return todo
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<Todo> {
     const todo = await this.findOne(id)
 
     this.todoRepository.getEntityManager().remove(todo)
